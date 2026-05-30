@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Produk — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ── TOAST NOTIFICATION ── -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛍️</div>
+      <div>
+        <div class="logo-title">ProdukApp</div>
+        <div class="logo-sub">Dashboard v1.0</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active">
+        <span class="nav-icon">📦</span> Produk
+      </a>
+      <a href="#docs" class="nav-item">
+        <span class="nav-icon">📄</span> Dokumentasi API
+      </a>
+    </nav>
+    <div class="sidebar-footer">Backend Dev — 2025</div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Manajemen Produk</h1>
+        <p class="page-sub">Kelola data produk secara real-time</p>
+      </div>
+      <button id="btnOpenAdd" class="btn btn-primary">
+        <span>＋</span> Tambah Produk
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">📦</div>
+        <div>
+          <div class="stat-value" id="statTotal">—</div>
+          <div class="stat-label">Total Produk</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">📊</div>
+        <div>
+          <div class="stat-value" id="statStok">—</div>
+          <div class="stat-label">Total Stok</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669)">💰</div>
+        <div>
+          <div class="stat-value" id="statHarga">—</div>
+          <div class="stat-label">Harga Rata-rata</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">🏷️</div>
+        <div>
+          <div class="stat-value" id="statKategori">—</div>
+          <div class="stat-label">Kategori</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" class="search-input" placeholder="Cari produk..." />
+      </div>
+      <select id="filterKategori" class="filter-select">
+        <option value="">Semua Kategori</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-wrap">
+        <table id="tblProduk">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Produk</th>
+              <th>Harga</th>
+              <th>Stok</th>
+              <th>Kategori</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyProduk">
+            <tr>
+              <td colspan="6" class="loading-row">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">Tidak ada produk</div>
+        <div class="empty-sub">Klik "Tambah Produk" untuk memulai</div>
+      </div>
+    </div>
+
+    <!-- API Docs -->
+    <section id="docs" class="docs-section">
+      <h2 class="section-title">📄 Dokumentasi Endpoint API</h2>
+      <div class="docs-grid">
+        <div class="doc-card get">
+          <div class="method-badge get">GET</div>
+          <div class="doc-path">/api/products</div>
+          <div class="doc-desc">Mengambil seluruh data produk</div>
+        </div>
+        <div class="doc-card post">
+          <div class="method-badge post">POST</div>
+          <div class="doc-path">/api/products</div>
+          <div class="doc-desc">Menambahkan produk baru</div>
+        </div>
+        <div class="doc-card put">
+          <div class="method-badge put">PUT</div>
+          <div class="doc-path">/api/products/:id</div>
+          <div class="doc-desc">Update harga & stok produk</div>
+        </div>
+        <div class="doc-card delete">
+          <div class="method-badge delete">DEL</div>
+          <div class="doc-path">/api/products/:id</div>
+          <div class="doc-desc">Menghapus produk berdasarkan ID</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── MODAL TAMBAH PRODUK ── -->
+  <div id="modalAdd" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Tambah Produk Baru</h3>
+        <button class="modal-close" onclick="closeModal('modalAdd')">✕</button>
+      </div>
+      <form id="formAdd">
+        <div class="form-group">
+          <label>Nama Produk <span class="req">*</span></label>
+          <input id="addNama" type="text" placeholder="Contoh: Laptop ASUS" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Harga (Rp) <span class="req">*</span></label>
+            <input id="addHarga" type="number" min="0" placeholder="8500000" required />
+          </div>
+          <div class="form-group">
+            <label>Stok <span class="req">*</span></label>
+            <input id="addStok" type="number" min="0" placeholder="10" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Kategori <span class="req">*</span></label>
+          <input id="addKategori" type="text" placeholder="Contoh: Elektronik" required />
+        </div>
+        <div id="addError" class="form-error" style="display:none"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modalAdd')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL EDIT PRODUK ── -->
+  <div id="modalEdit" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Harga &amp; Stok</h3>
+        <button class="modal-close" onclick="closeModal('modalEdit')">✕</button>
+      </div>
+      <form id="formEdit">
+        <input type="hidden" id="editId" />
+        <div class="edit-info" id="editNamaInfo"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Harga Baru (Rp) <span class="req">*</span></label>
+            <input id="editHarga" type="number" min="0" required />
+          </div>
+          <div class="form-group">
+            <label>Stok Baru <span class="req">*</span></label>
+            <input id="editStok" type="number" min="0" required />
+          </div>
+        </div>
+        <div id="editError" class="form-error" style="display:none"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modalEdit')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL KONFIRMASI HAPUS ── -->
+  <div id="modalDelete" class="modal-overlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>⚠️ Konfirmasi Hapus</h3>
+        <button class="modal-close" onclick="closeModal('modalDelete')">✕</button>
+      </div>
+      <div class="delete-confirm-body">
+        <p id="deleteMsg">Apakah Anda yakin ingin menghapus produk ini?</p>
+        <p class="delete-warn">Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modalDelete')">Batal</button>
+        <button id="btnConfirmDelete" class="btn btn-danger">🗑️ Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
